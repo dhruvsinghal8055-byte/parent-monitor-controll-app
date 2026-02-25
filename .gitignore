@@ -20,5 +20,35 @@ build/
 *.log
 logcat.txt
 
+# Documentation & Debug Files
+DEBUG_*.md
+FIX_*.md
+GET_*.md
+QUICK_*.md
+BUILD_*.md
+CRITICAL_*.md
+ERRORS_*.md
+FINAL_*.md
+PERMISSIONS_*.md
+OVERLAY_*.md
+LOGCAT_*.md
+REBUILD_*.md
+GRADLE_*.md
+GRADLE_*.sh
+TEST_*.md
+MODEL_*.md
+DEPLOYMENT_*.md
+PROJECT_*.md
+
+# Test files
+create_test_model.py
+get_real_model.py
+
+# Local config
+local.properties
+gradle.properties
+gradlew
+gradlew.bat
+
 # TensorFlow Lite Models (optional - uncomment to ignore large models)
 # app/src/main/assets/*.tflite

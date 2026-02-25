@@ -2,10 +2,10 @@ package com.example.screenmonitor
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.tensorflow.lite.Interpreter
-import org.tensorflow.lite.gpu.CompatibilityList
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.MappedByteBuffer
@@ -15,31 +15,43 @@ class NsfwClassifier(context: Context) {
     private var interpreter: Interpreter? = null
     private val modelInputSize = 224
     private val numThreads = 4
+    private val TAG = "NsfwClassifier"
     
     init {
         try {
+            Log.d(TAG, "🚀 Initializing NsfwClassifier...")
+            Log.d(TAG, "Loading model from assets: nsfw_model.tflite")
             val modelBuffer = loadModelFile(context, "nsfw_model.tflite")
+            Log.d(TAG, "✅ Model buffer loaded successfully")
+            
             val options = Interpreter.Options().apply {
                 setNumThreads(numThreads)
-                // Use GPU if available, otherwise CPU
-                val compatibilityList = CompatibilityList()
-                if (compatibilityList.isDelegateSupportedOnThisDevice) {
-                    addDelegate(compatibilityList.bestOptionsForThisDevice)
-                }
+                Log.d(TAG, "Set threads to: $numThreads")
             }
             interpreter = Interpreter(modelBuffer, options)
+            Log.d(TAG, "✅ TensorFlow Lite interpreter initialized successfully")
+        } catch (e: java.io.FileNotFoundException) {
+            Log.e(TAG, "❌ FATAL: Model file not found! Path: app/src/main/assets/nsfw_model.tflite", e)
         } catch (e: Exception) {
+            Log.e(TAG, "❌ Error initializing classifier: ${e.message}", e)
             e.printStackTrace()
         }
     }
 
     private fun loadModelFile(context: Context, modelName: String): MappedByteBuffer {
-        val assetFileDescriptor = context.assets.openFd(modelName)
-        val fileInputStream = assetFileDescriptor.createInputStream()
-        val fileChannel = fileInputStream.channel
-        val startOffset = assetFileDescriptor.startOffset
-        val declaredLength = assetFileDescriptor.declaredLength
-        return fileChannel.map(FileChannel.MapMode.READ_ONLY, startOffset, declaredLength)
+        try {
+            val assetFileDescriptor = context.assets.openFd(modelName)
+            Log.d(TAG, "Asset file descriptor opened for $modelName")
+            val fileInputStream = assetFileDescriptor.createInputStream()
+            val fileChannel = fileInputStream.channel
+            val startOffset = assetFileDescriptor.startOffset
+            val declaredLength = assetFileDescriptor.declaredLength
+            Log.d(TAG, "Model size: $declaredLength bytes")
+            return fileChannel.map(FileChannel.MapMode.READ_ONLY, startOffset, declaredLength)
+        } catch (e: Exception) {
+            Log.e(TAG, "Error loading model file: $modelName", e)
+            throw e
+        }
     }
 
     suspend fun detectNsfw(bitmap: Bitmap): DetectionResult = withContext(Dispatchers.Default) {
